@@ -1,0 +1,18 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p src/main/java/com/example/rpgevents src/main/resources
+          mv RpgEvents.java src/main/java/com/example/rpgevents/
+          mv fabric.mod.json src/main/resources/
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.8' }
+      - run: gradle build
+      - uses: actions/upload-artifact@v4
+        with: { name: rpg-events, path: build/libs/*.jar }
